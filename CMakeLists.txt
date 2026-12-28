@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set(GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 file(
         GLOB_RECURSE
@@ -27,7 +28,7 @@ add_custom_command(
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_sources(${PROJECT_NAME} PRIVATE ${GENERATED_TOKENS})
-target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR})
+target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR} ${GENERATED_DIR})
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_BINARY_DIR}/generated)
 if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE stdc++exp)
