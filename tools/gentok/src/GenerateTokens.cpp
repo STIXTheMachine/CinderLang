@@ -121,15 +121,16 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
     Output << TokenEnumDefinition << "\n";
 
     // Generate TokensToLexemes table
-    Output << "inline const std::unordered_map<EToken, std::string_view> TokensToLexemes \n{";
+    Output << "static inline const std::unordered_map<EToken, std::string_view> TokensToLexemes \n{";
     for (const auto& [Lexeme, Name] : Tokens)
     {
         auto LexemeRaw = std::format(R"_gen_(R"__({})__")_gen_", Lexeme);
         Output << "\n\t" << std::format("{{ EToken::{}, {} }},", Name, LexemeRaw);
     }
-    Output << "\n};";
+    Output << "\n};\n\n";
 
-    Output << "\n\ninline const std::unordered_map<std::string_view, EToken> LexemesToTokens \n{";
+    // Generate LexemesToTokens table
+    Output << "static inline const std::unordered_map<std::string_view, EToken> LexemesToTokens \n{";
     for (const auto& [Lexeme, Name] : Tokens)
     {
         auto LexemeRaw = std::format(R"_gen_(R"__({})__")_gen_", Lexeme);
