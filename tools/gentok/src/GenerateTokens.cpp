@@ -13,7 +13,7 @@ struct TokenDefinition
 
 static bool ShouldParseLine(std::string_view Line)
 {
-    return !Line.empty() && !Line.starts_with("//");
+    return !Line.empty();
 }
 
 static std::expected<TokenDefinition, std::string> TryParseLine(std::string_view Line)

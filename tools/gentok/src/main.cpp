@@ -11,7 +11,7 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
 
 int main(int argc, char* argv[])
 {
-    std::println("\n================ [CinderTokGen] Generating Tokens... ================");
+    std::println("\n================ [cgentok] Generating Tokens... ================");
 
     // Ensure we have the proper arguments
     if (argc < 3)
@@ -46,10 +46,10 @@ int main(int argc, char* argv[])
     if (auto Res = GenerateTokens(InputFile, OutputFile); !Res)
     {
         std::println("{}", Res.error());
-        std::println("================ [CinderTokGen] Generation Failed! ================\n");
+        std::println("================ [cgentok] Generation Failed! ================\n");
         return 1;
     }
 
-    std::println("================ [CinderTokGen] Tokens Generated! ================\n");
+    std::println("================ [cgentok] Tokens Generated! ================\n");
     return 0;
 }

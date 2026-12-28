@@ -3,4 +3,20 @@
 //
 
 #pragma once
-#include "../../cmake-build-debug-gcc-16.2/CinderC/generated/Token.generated.hpp"
+#include "SourceLocation.hpp"
+#include "Token.generated.hpp"
+
+enum class TokenType
+{
+    Punctuation,
+    Keyword,
+    Literal,
+    Identifier,
+};
+
+struct TokenInfo
+{
+    TokenType Type;
+    std::string Lexeme;
+    SourceLocation Location;
+};

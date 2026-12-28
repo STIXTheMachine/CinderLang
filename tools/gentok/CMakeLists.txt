@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.29)
-project(gentok)
+project(cgentok)
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
@@ -17,6 +17,11 @@ file(
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR})
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(${PROJECT_NAME} PRIVATE -freflection)
+endif()
+
 if(WIN32)
     target_link_libraries(${PROJECT_NAME} PRIVATE stdc++exp)
 endif()
