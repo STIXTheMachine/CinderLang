@@ -4,9 +4,17 @@
 #include <expected>
 #include <spanstream>
 #include <unordered_set>
+#include "util/EnumToString.hpp"
 
-struct TokenDefinition
+enum class EGeneratedTokenType
 {
+    Keyword,
+    Punctuation
+};
+
+struct GeneratedToken
+{
+    EGeneratedTokenType Type;
     std::string Lexeme;
     std::string Name;
 };
@@ -16,18 +24,21 @@ static bool ShouldParseLine(std::string_view Line)
     return !Line.empty();
 }
 
-static std::expected<TokenDefinition, std::string> TryParseLine(std::string_view Line)
+static std::expected<GeneratedToken, std::string> TryParseLine(std::string_view Line)
 {
     std::ispanstream Input { Line };
-    TokenDefinition Def;
+    GeneratedToken Def;
 
     try
     {
-        Input >> Def.Lexeme >> Def.Name;
-        if (!Input.eof())
-        {
-            return std::unexpected { "too many fields" };
-        }
+        std::string TypeID;
+        Input >> TypeID >> Def.Lexeme >> Def.Name;
+
+        if (!Input.eof()) { return std::unexpected { "too many fields" }; }
+
+        if      (TypeID == "Keyword")     { Def.Type = EGeneratedTokenType::Keyword; }
+        else if (TypeID == "Punctuation") { Def.Type = EGeneratedTokenType::Punctuation; }
+        else { return std::unexpected { std::format("invalid TypeID {}", TypeID) }; }
     }
     catch (const std::exception& e)
     {
@@ -37,11 +48,11 @@ static std::expected<TokenDefinition, std::string> TryParseLine(std::string_view
     return Def;
 }
 
-static std::expected<std::vector<TokenDefinition>, std::string> ParseDefinitionFile(std::ifstream& Input)
+static std::expected<std::vector<GeneratedToken>, std::string> ParseDefinitionFile(std::ifstream& Input)
 {
     std::unordered_set<std::string> SeenLexemes;
     std::unordered_set<std::string> SeenTokenNames;
-    std::vector<TokenDefinition>    Tokens;
+    std::vector<GeneratedToken>    Tokens;
 
     std::string Line;
     while (std::getline(Input, Line))
@@ -91,7 +102,7 @@ static std::expected<std::vector<TokenDefinition>, std::string> ParseDefinitionF
 
 std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstream& Output)
 {
-    std::vector<TokenDefinition> Tokens;
+    std::vector<GeneratedToken> Tokens;
 
     if (auto ParseResult = ParseDefinitionFile(Input); !ParseResult)
     {
@@ -115,28 +126,26 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
     std::string TokenEnumDefinition = "enum class EToken : unsigned\n{\n";
     for (const auto& Token : Tokens)
     {
-        TokenEnumDefinition += std::format("\t{},\n", Token.Name);
+        TokenEnumDefinition += std::format("\t{}_{},\n", ToString(Token.Type), Token.Name);
     }
     TokenEnumDefinition += "\n\tNUM_TOKENS,\n};\n";
     Output << TokenEnumDefinition << "\n";
 
-    // Generate TokensToLexemes table
-    Output << "static inline const std::unordered_map<EToken, std::string_view> TokensToLexemes \n{";
-    for (const auto& [Lexeme, Name] : Tokens)
+    // Generate Keywords array
+    Output << "static inline constexpr FixedLexemeToken Keywords[] \n{";
+    for (const auto& Token : Tokens)
     {
-        auto LexemeRaw = std::format(R"_gen_(R"__({})__")_gen_", Lexeme);
-        Output << "\n\t" << std::format("{{ EToken::{}, {} }},", Name, LexemeRaw);
+        if (Token.Type == EGeneratedTokenType::Keyword) { Output << std::format("\n\t{{ ETokenType::Keyword, R\"__({})__\" }},", Token.Lexeme); }
     }
     Output << "\n};\n\n";
 
-    // Generate LexemesToTokens table
-    Output << "static inline const std::unordered_map<std::string_view, EToken> LexemesToTokens \n{";
-    for (const auto& [Lexeme, Name] : Tokens)
+    // Generate Punctuation array
+    Output << "static inline constexpr FixedLexemeToken Punctuation[] \n{";
+    for (const auto& Token : Tokens)
     {
-        auto LexemeRaw = std::format(R"_gen_(R"__({})__")_gen_", Lexeme);
-        Output << "\n\t" << std::format("{{  {}, EToken::{} }},", LexemeRaw, Name);
+        if (Token.Type == EGeneratedTokenType::Punctuation) { Output << std::format("\n\t{{ ETokenType::Punctuation, R\"__({})__\" }},", Token.Lexeme); }
     }
-    Output << "\n};";
+    Output << "\n};\n\n";
 
     return {};
 }

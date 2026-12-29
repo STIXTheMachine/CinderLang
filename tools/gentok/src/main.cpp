@@ -43,6 +43,7 @@ int main(int argc, char* argv[])
     }
     std::ofstream OutputFile { OutputFilePath, std::ios::app };
 
+    // Generate tokens
     if (auto Res = GenerateTokens(InputFile, OutputFile); !Res)
     {
         std::println("{}", Res.error());
