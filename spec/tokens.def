@@ -8,8 +8,7 @@ Keyword else     Else
 Keyword loop     Loop
 Keyword continue Continue
 Keyword break    Break
-Keyword true     True
-Keyword false    False
+Keyword struct   Struct
 Keyword u8       Unsigned8
 Keyword u16      Unsigned16
 Keyword u32      Unsigned32
@@ -31,6 +30,8 @@ Keyword f32      FloatSingle
 Keyword f64      FloatDouble
 Keyword usize    UnsignedSize
 Keyword isize    SignedSize
+Keyword true     True
+Keyword false    False
 
 Punctuation (   LParen
 Punctuation )   RParen

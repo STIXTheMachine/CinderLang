@@ -14,16 +14,16 @@ file(
         ${SRC_DIR}/*.cpp
 )
 
-set(GENERATED_TOKEN_INL ${CMAKE_CURRENT_BINARY_DIR}/generated/Token.generated.inl)
+set(GENERATED_TOKEN_HPP ${GENERATED_DIR}/Token.generated.hpp)
 add_custom_command(
-        OUTPUT ${GENERATED_TOKEN_INL}
-        COMMAND ${CMAKE_BINARY_DIR}/tools/gentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def ${GENERATED_TOKEN_INL}
+        OUTPUT ${GENERATED_TOKEN_HPP}
+        COMMAND ${CMAKE_BINARY_DIR}/tools/gentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def ${GENERATED_TOKEN_HPP}
         DEPENDS ${CMAKE_BINARY_DIR}/tools/gentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def
         VERBATIM
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
-target_sources(${PROJECT_NAME} PRIVATE ${GENERATED_TOKEN_INL})
+target_sources(${PROJECT_NAME} PRIVATE ${GENERATED_TOKEN_HPP})
 target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR} ${GENERATED_DIR} ${CMAKE_SOURCE_DIR}/common/include)
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")

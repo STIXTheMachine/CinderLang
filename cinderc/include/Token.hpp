@@ -3,15 +3,9 @@
 //
 
 #pragma once
+#include <optional>
 #include "SourceLocation.hpp"
-
-enum class ETokenType
-{
-    Punctuation,
-    Keyword,
-    Literal,
-    Identifier,
-};
+#include "Token.generated.hpp"
 
 struct Token
 {
@@ -20,10 +14,5 @@ struct Token
     SourceLocation Location;
 };
 
-struct FixedLexemeToken
-{
-    ETokenType Type;
-    std::string_view Lexeme;
-};
-
-#include "Token.generated.inl"
+std::optional<Token> TryTokenizeAsPunctuation(std::string_view InLexeme);
+std::optional<Token> TryTokenizeAsKeyword(std::string_view Lexeme);
