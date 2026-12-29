@@ -24,7 +24,14 @@ add_custom_command(
 
 add_executable(${PROJECT_NAME} ${SOURCE_FILES})
 target_sources(${PROJECT_NAME} PRIVATE ${GENERATED_TOKEN_HPP})
-target_include_directories(${PROJECT_NAME} PRIVATE ${INCLUDE_DIR} ${GENERATED_DIR} ${CMAKE_SOURCE_DIR}/common/include)
+target_include_directories(
+        ${PROJECT_NAME}
+        PRIVATE
+        ${INCLUDE_DIR}
+        ${GENERATED_DIR}
+        ${CMAKE_SOURCE_DIR}/common/include
+)
+target_link_libraries(${PROJECT_NAME} PRIVATE ctre)
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(${PROJECT_NAME} PRIVATE -freflection)

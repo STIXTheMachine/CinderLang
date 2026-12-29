@@ -4,18 +4,12 @@
 #include <optional>
 #include "Token.hpp"
 
-std::optional<Token> TryTokenize(std::string_view Lexeme)
-{
-    return TryTokenizeAsPunctuation(Lexeme)
-            .or_else([&] { return TryTokenizeAsKeyword(Lexeme); })
-            .or_else([&] { return { Token { .Type = ETokenType::Invalid, .Lexeme = std::string { Lexeme } } }; });
-}
 
 int main()
 {
     std::cout << "cinderc\n";
 
-    std::ifstream InputFile { "../../cinderc/test-programs/token_test.txt" };
+    std::ifstream InputFile { "../../cinderc/test-programs/integer_literals.txt" };
 
     if (!InputFile.is_open())
     {
@@ -31,28 +25,45 @@ int main()
 
     auto Start = Contents.cbegin();
     auto End = Start;
+    size_t Line = 1;
+    size_t Column = 1;
 
     while (Start != Contents.cend())
     {
-        while (std::isspace(*Start) && Start != Contents.cend()) { ++Start; } // Skip past whitespace
+        // Skip past whitespace
+        while (std::isspace(*Start) && Start != Contents.cend())
+        {
+            ++Start;
+            if (*Start == '\n')
+            {
+                ++Line;
+                Column = 1;
+            }
+            else
+            {
+                ++Column;
+            }
+        }
         End = Start;
         while (!std::isspace(*End) && End != Contents.cend()) { ++End; } // Scan to end of chunk of nonspace characters
         std::string_view Chunk { Start, End };
 
-        std::cout << "Attempting to tokenize: " << Chunk << '\n';
-
         // Maximal munch by moving left from End until something successfully tokenizes
         auto MunchEnd = End;
         bool bSuccess = false;
-        while (true)
+        while (MunchEnd != Start)
         {
             std::string_view Munch = { Start, MunchEnd };
             if (auto Result = TryTokenize(Munch))
             {
-                Tokens.push_back(Result.value());
+                auto Token = Result.value();
+                Token.Location.Line = Line;
+                Token.Location.Column = Column;
+                Tokens.push_back(Token);
+
+                Column += MunchEnd - Start;
                 Start = MunchEnd;
                 bSuccess = true;
-                std::cout << "Munched " << Munch << '\n';
                 break;
             }
             --MunchEnd;
@@ -69,7 +80,12 @@ int main()
 
     if (Start == Contents.cend())
     {
-        Tokens.push_back( Token { .Type = ETokenType::EndOfFile } );
+        Tokens.push_back( Token { .Type = ETokenType::EndOfFile, .Location { .Line = Line, .Column = Column } } );
+    }
+
+    for (const auto& Token : Tokens)
+    {
+        std::cout << Token << '\n';
     }
 
     return 0;

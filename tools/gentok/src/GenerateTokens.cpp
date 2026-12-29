@@ -103,8 +103,17 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
     {
         if (Token.Type == "Keyword") { Output << std::format("\n\tKeyword_{},", Token.Name); }
     }
+    for (const auto& Token : Tokens)
+    {
+        if (Token.Type == "Literal") { Output << std::format("\n\t{},", Token.Name); }
+    }
+    Output << "\n\tIntLiteral_Binary,";
+    Output << "\n\tIntLiteral_Octal,";
+    Output << "\n\tIntLiteral_Decimal,";
+    Output << "\n\tIntLiteral_Hex,";
+    Output << "\n\tFloatLiteral,";
+    Output << "\n\tStringLiteral,";
     Output << "\n\tIdentifier,";
-    Output << "\n\tLiteral,";
     Output << "\n\tInvalid,";
     Output << "\n\tEndOfFile,";
     Output << "\n};";
@@ -125,6 +134,14 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
     for (const auto& Token : Tokens)
     {
         if (Token.Type == "Punctuation") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::Punctuation_{} }},", Token.Lexeme, Token.Name); }
+    }
+    Output << "\n};\n\n";
+
+    // Generate Literals array
+    Output << "static inline constexpr FixedToken Literals[] \n{";
+    for (const auto& Token : Tokens)
+    {
+        if (Token.Type == "Literal") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::{} }},", Token.Lexeme, Token.Name); }
     }
     Output << "\n};\n\n";
 

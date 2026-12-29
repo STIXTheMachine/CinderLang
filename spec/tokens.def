@@ -30,8 +30,6 @@ Keyword f32      FloatSingle
 Keyword f64      FloatDouble
 Keyword usize    UnsignedSize
 Keyword isize    SignedSize
-Keyword true     True
-Keyword false    False
 
 Punctuation (   LParen
 Punctuation )   RParen
@@ -93,3 +91,7 @@ Punctuation >>= DoubleGreaterEqual
 Punctuation <<= DoubleLessEqual
 Punctuation ..= DoublePeriodEqual
 Punctuation ??= DoubleQuestionEqual
+
+Literal true     BooleanLiteral_True
+Literal false    BooleanLiteral_False
+Literal null     Literal_Null

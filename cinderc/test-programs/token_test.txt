@@ -1,1 +1,4 @@
-fn()->bool{};
+fn main() -> bool
+{
+    return false;
+}

@@ -5,14 +5,21 @@
 #pragma once
 #include <optional>
 #include "SourceLocation.hpp"
+#include "util/EnumToString.hpp"
 #include "Token.generated.hpp"
 
 struct Token
 {
     ETokenType Type;
-    std::string Lexeme;
+    std::string_view Lexeme;
     SourceLocation Location;
+
+    friend std::ostream& operator<<(std::ostream& os, const Token& Token)
+    {
+        return os << std::format("Token: {{ Type: {}, Lexeme: `{}`, Line: {}, Col: {} }}", ToString(Token.Type), Token.Lexeme, Token.Location.Line, Token.Location.Column);
+    }
 };
 
-std::optional<Token> TryTokenizeAsPunctuation(std::string_view InLexeme);
-std::optional<Token> TryTokenizeAsKeyword(std::string_view Lexeme);
+
+
+std::optional<Token> TryTokenize(std::string_view Lexeme);
