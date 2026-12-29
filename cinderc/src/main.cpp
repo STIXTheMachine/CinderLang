@@ -1,12 +1,13 @@
 #include <iostream>
-#include <filesystem>
 #include <fstream>
+#include <vector>
 #include <meta>
 #include "Token.hpp"
 
 template<typename E>
 requires std::is_enum_v<E>
-constexpr std::string_view EnumToString(E Enum)
+
+constexpr std::string_view EumToString(E Enum)
 {
     template for (constexpr auto e : std::define_static_array(std::meta::enumerators_of(^^E)))
     {
@@ -33,6 +34,8 @@ int main()
     auto Start = Contents.begin();
 
     std::vector<EToken> Tokens;
+
+    std::cout << "cinderc\n";
 
     return 0;
 }
