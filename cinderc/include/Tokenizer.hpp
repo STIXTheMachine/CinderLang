@@ -3,7 +3,9 @@
 //
 
 #pragma once
-#include <optional>
+#include <expected>
+#include <vector>
+#include <fstream>
 #include "SourceLocation.hpp"
 #include "util/EnumToString.hpp"
 #include "Token.generated.hpp"
@@ -20,6 +22,6 @@ struct Token
     }
 };
 
+using TokenizeResult = std::expected<std::vector<Token>, std::string>;
 
-
-std::optional<Token> TryTokenize(std::string_view Lexeme);
+TokenizeResult TokenizeFile(std::ifstream& File);
