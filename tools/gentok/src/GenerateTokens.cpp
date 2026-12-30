@@ -11,6 +11,8 @@ struct TokenDefinition
     std::string Type;
     std::string Lexeme;
     std::string Name;
+
+    std::string Enumerator() const { return std::format("{}_{}", Type, Name); }
 };
 
 static bool ShouldParseLine(std::string_view Line)
@@ -97,15 +99,7 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
     Output << "\n\tNone,";
     for (const auto& Token : Tokens)
     {
-        if (Token.Type == "Punctuation") { Output << std::format("\n\tPunctuation_{},", Token.Name); }
-    }
-    for (const auto& Token : Tokens)
-    {
-        if (Token.Type == "Keyword") { Output << std::format("\n\tKeyword_{},", Token.Name); }
-    }
-    for (const auto& Token : Tokens)
-    {
-        if (Token.Type == "Literal") { Output << std::format("\n\t{},", Token.Name); }
+        Output << std::format("\n\t{}_{},", Token.Type, Token.Name);
     }
     Output << "\n\tIntLiteral_Binary,";
     Output << "\n\tIntLiteral_Octal,";
@@ -125,23 +119,23 @@ std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstr
     Output << "static inline constexpr FixedToken Keywords[] \n{";
     for (const auto& Token : Tokens)
     {
-        if (Token.Type == "Keyword") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::Keyword_{} }},", Token.Lexeme, Token.Name); }
+        if (Token.Type == "Keyword") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::{} }},", Token.Lexeme, Token.Enumerator()); }
     }
     Output << "\n};\n\n";
 
     // Generate Punctuation array
-    Output << "static inline constexpr FixedToken Punctuation[] \n{";
+    Output << "static inline constexpr FixedToken Punctuators[] \n{";
     for (const auto& Token : Tokens)
     {
-        if (Token.Type == "Punctuation") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::Punctuation_{} }},", Token.Lexeme, Token.Name); }
+        if (Token.Type == "Punctuation") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::{} }},", Token.Lexeme, Token.Enumerator()); }
     }
     Output << "\n};\n\n";
 
     // Generate Literals array
-    Output << "static inline constexpr FixedToken Literals[] \n{";
+    Output << "static inline constexpr FixedToken Operators[] \n{";
     for (const auto& Token : Tokens)
     {
-        if (Token.Type == "Literal") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::{} }},", Token.Lexeme, Token.Name); }
+        if (Token.Type == "Operator") { Output << std::format("\n\t{{ .Lexeme = R\"__({})__\", .Type = ETokenType::{} }},", Token.Lexeme, Token.Enumerator()); }
     }
     Output << "\n};\n\n";
 
