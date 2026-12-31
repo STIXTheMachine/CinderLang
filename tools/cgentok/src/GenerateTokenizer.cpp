@@ -19,7 +19,12 @@ namespace
     }
     std::optional<DefStruct&> TryParseAndEmplace(std::string_view Line, std::vector<DefStruct>& Defs)
     {
-        static constexpr auto Fields = std::define_static_array(std::meta::nonstatic_data_members_of(^^DefStruct, std::meta::access_context::unchecked()));
+        static constexpr auto Fields = std::define_static_array(
+            std::meta::nonstatic_data_members_of(
+                ^^DefStruct,
+                std::meta::access_context::unchecked()
+            )
+        );
 
         std::vector<std::string_view> Split
             = ctre::split<R"(\s+)">(Line)
@@ -118,14 +123,10 @@ std::expected<void, std::string> GenerateTokenizer(const std::filesystem::path& 
     std::vector<RegexTokenDefinition>   RegexTokens;
     std::vector<SpecialTokenDefinition> SpecialTokens;
 
-    // if (auto ParseResult = ParseDefinitionFile(InputFile); !ParseResult)
-    // {
-    //     return std::unexpected { ParseResult.error() };
-    // }
-    // else
-    // {
-    //     FixedTokens = std::move(ParseResult.value());
-    // }
+    if (auto ParseResult = ParseDefinitionFile(InputFile, FixedTokens, RegexTokens, SpecialTokens); !ParseResult)
+    {
+        return std::unexpected { ParseResult.error() };
+    }
 
     OutputFile << "#pragma once \n\n";
     const char* Headers[] = { "string_view", "unordered_map" };
