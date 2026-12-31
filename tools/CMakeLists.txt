@@ -1,1 +1,1 @@
-add_subdirectory(gentok)
+add_subdirectory(cgentok)

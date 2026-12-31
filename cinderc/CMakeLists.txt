@@ -17,8 +17,8 @@ file(
 set(GENERATED_TOKEN_HPP ${GENERATED_DIR}/Token.generated.hpp)
 add_custom_command(
         OUTPUT ${GENERATED_TOKEN_HPP}
-        COMMAND ${CMAKE_BINARY_DIR}/tools/gentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def ${GENERATED_TOKEN_HPP}
-        DEPENDS ${CMAKE_BINARY_DIR}/tools/gentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def
+        COMMAND ${CMAKE_BINARY_DIR}/tools/cgentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def ${GENERATED_TOKEN_HPP}
+        DEPENDS ${CMAKE_BINARY_DIR}/tools/cgentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def
         VERBATIM
 )
 
