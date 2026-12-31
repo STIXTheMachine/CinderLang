@@ -8,6 +8,9 @@
 #include <utility>
 #include "ctre.hpp"
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Utilities
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 #define TOKENIZER_ERROR(...) std::unexpected { TokenizerError { __VA_ARGS__ } }
 
 namespace
@@ -25,8 +28,26 @@ inline constexpr struct NumberedNonEmptyLines_fn : std::ranges::range_adaptor_cl
         | std::views::filter([] (auto&& Res) { auto&& [Num, Line] = Res; return !Line.empty(); });
     }
 } NumberedNonEmptyLines;
+
+constexpr auto IdentifierRegex     = ctll::fixed_string { R"__(^[a-zA-Z_][a-zA-Z_0-9]*$)__" };
+constexpr auto BinaryLiteralRegex  = ctll::fixed_string { R"__(^0[bB][01]+$)__" };
+constexpr auto OctalLiteralRegex   = ctll::fixed_string { R"__(^0[oO][0-7]+$)__" };
+constexpr auto DecimalLiteralRegex = ctll::fixed_string { R"__((^0[dD])?[0-9]+$)__" };
+constexpr auto HexLiteralRegex     = ctll::fixed_string { R"__(^0[xX][0-9a-fA-F]+$)__" };
+constexpr auto FloatLiteralRegex   = ctll::fixed_string { R"__(^([0-9]*)?.[0-9]*$)__" };
+
+bool IsIdentifier(std::string_view Lexeme)     { return ctre::match<IdentifierRegex>(Lexeme); }
+bool IsBinaryLiteral(std::string_view Lexeme)  { return ctre::match<BinaryLiteralRegex>(Lexeme); }
+bool IsOctalLiteral(std::string_view Lexeme)   { return ctre::match<OctalLiteralRegex>(Lexeme); }
+bool IsDecimalLiteral(std::string_view Lexeme) { return ctre::match<DecimalLiteralRegex>(Lexeme); }
+bool IsHexLiteral(std::string_view Lexeme)     { return ctre::match<HexLiteralRegex>(Lexeme); }
+bool IsFloatLiteral(std::string_view Lexeme)   { return ctre::match<FloatLiteralRegex>(Lexeme); }
+
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Tokenizer Implementation
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 TokenizerResult TokenizeFile(std::filesystem::path Path)
 {
     const auto FullPath = weakly_canonical(Path).make_preferred();
@@ -52,11 +73,17 @@ TokenizerResult TokenizeFile(std::filesystem::path Path)
     return TOKENIZER_ERROR(.ErrorMessage = "Tokenizer is brokenizer :(");
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Token Implementation
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::ostream& operator<<(std::ostream& os, const Token& Token)
 {
     return os << std::format("Token: {{ Type: {}, Lexeme: `{}`, Line: {}, Col: {} }}", ToString(Token.Type), Token.Lexeme, Token.Location.Line, Token.Location.Column);
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/// TokenizerError Implementation
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 std::ostream& operator<<(std::ostream& os, const TokenizerError& Error)
 {
     switch (Error.Type)
