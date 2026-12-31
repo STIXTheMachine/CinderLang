@@ -13,10 +13,26 @@ namespace
 {
     using LineView = std::vector<std::string_view>;
 
-    LineView GetLines(std::string_view FileContents)
+    LineView GetLines(std::string_view FileContents, bool bIncludeEmpty = false)
     {
-        auto Cursor = FileContents.begin();
-        auto NewLine = std::ranges::find(FileContents, '\n', Cursor);
+        LineView Lines;
+
+        auto Start = FileContents.begin();
+        auto End = Start;
+
+        while (Start < FileContents.end())
+        {
+            while (End < FileContents.end() && *End != '\n') ++End;
+
+            if (bIncludeEmpty || Start != End)
+            {
+                Lines.emplace_back(Start, End);
+            }
+
+            Start = ++End;
+        }
+
+        return Lines;
     }
 }
 
@@ -39,7 +55,7 @@ TokenizerResult TokenizeFile(std::filesystem::path Path)
 
     for (const auto Line : GetLines(Contents))
     {
-        std::cout << Line;
+        std::cout << Line << '\n';
     }
 
     return TOKENIZER_ERROR(.ErrorMessage = "Tokenizer is brokenizer :(");

@@ -1,4 +1,11 @@
+
+
+proc foo() -> void {}
+
 fn main() -> bool
 {
+    foo();
+
+
     return false;
 }
