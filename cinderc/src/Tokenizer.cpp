@@ -5,35 +5,26 @@
 #include <iostream>
 #include <ranges>
 #include <system_error>
+#include <utility>
 #include "ctre.hpp"
 
 #define TOKENIZER_ERROR(...) std::unexpected { TokenizerError { __VA_ARGS__ } }
 
 namespace
 {
-    using LineView = std::vector<std::string_view>;
-
-    LineView GetLines(std::string_view FileContents, bool bIncludeEmpty = false)
+// Definitely not the Homer simpson "fat tied up in the back" meme
+inline constexpr struct NumberedNonEmptyLines_fn : std::ranges::range_adaptor_closure<NumberedNonEmptyLines_fn>
+{
+    template<std::ranges::viewable_range R>
+    requires std::convertible_to<std::ranges::range_reference_t<R>, std::string_view>
+    constexpr auto operator()(R&& r) const
     {
-        LineView Lines;
-
-        auto Start = FileContents.begin();
-        auto End = Start;
-
-        while (Start < FileContents.end())
-        {
-            while (End < FileContents.end() && *End != '\n') ++End;
-
-            if (bIncludeEmpty || Start != End)
-            {
-                Lines.emplace_back(Start, End);
-            }
-
-            Start = ++End;
-        }
-
-        return Lines;
+        return std::forward<R>(r)
+        | std::views::enumerate
+        | std::views::transform([] (const auto&& Match) { auto&& [Num, Result] = Match; return std::make_pair(Num+1, std::string_view { Result }); })
+        | std::views::filter([] (auto&& Res) { auto&& [Num, Line] = Res; return !Line.empty(); });
     }
+} NumberedNonEmptyLines;
 }
 
 TokenizerResult TokenizeFile(std::filesystem::path Path)
@@ -53,9 +44,9 @@ TokenizerResult TokenizeFile(std::filesystem::path Path)
     const std::istreambuf_iterator ReadIn   { File };
     const std::string              Contents { ReadIn, {} };
 
-    for (const auto Line : GetLines(Contents))
+    for (const auto&& [LineNumber, Line] : ctre::split<"\r?\n">(Contents) | NumberedNonEmptyLines)
     {
-        std::cout << Line << '\n';
+        std::cout << std::format("{:<4}: {}\n", LineNumber, Line);
     }
 
     return TOKENIZER_ERROR(.ErrorMessage = "Tokenizer is brokenizer :(");
