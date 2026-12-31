@@ -3,54 +3,31 @@
 //
 #include <expected>
 #include <print>
-#include <iostream>
 #include <fstream>
 #include <filesystem>
 
-std::expected<void, std::string> GenerateTokens(std::ifstream& Input, std::ofstream& Output);
+std::expected<void, std::string> GenerateTokenizer(const std::filesystem::path& InputFilePath, const std::filesystem::path& OutputDirectory);
 
 int main(int argc, char* argv[])
 {
-    std::println("\n================ [cgentok] Generating Tokens... ================");
+    std::println("\n================ [cgentok] Generating Tokenizer... ================");
 
-    // Ensure we have the proper arguments
+    // Check arguments
     if (argc < 3)
     {
-        std::println("Please specify both the input and output filepaths.");
+        std::println("Please specify both the input file and output directory.");
+        std::println("Example: cgentok ../../../spec/foo.def ../../generated");
         return -1;
     }
-
-    // Validate input file path and open stream
-    const std::filesystem::path InputFilePath { argv[1] };
-    if (!exists(InputFilePath))
-    {
-        std::println(std::cerr, "{} not found", weakly_canonical(InputFilePath).string());
-        return -1;
-    }
-    std::println("Generating tokens from {}...", weakly_canonical(InputFilePath).string());
-    std::ifstream InputFile { InputFilePath };
-
-    // Validate output file path and open stream
-    const std::filesystem::path OutputFilePath { argv[2] };
-    if (!exists(OutputFilePath))
-    {
-        std::filesystem::create_directories(OutputFilePath.parent_path());
-    }
-    std::println("Output: {}", weakly_canonical(OutputFilePath).string());
-    if (exists(OutputFilePath))
-    {
-        std::filesystem::remove(OutputFilePath);
-    }
-    std::ofstream OutputFile { OutputFilePath, std::ios::app };
 
     // Generate tokens
-    if (auto Res = GenerateTokens(InputFile, OutputFile); !Res)
+    if (auto Res = GenerateTokenizer(argv[1], argv[2]); !Res)
     {
         std::println("{}", Res.error());
         std::println("================ [cgentok] Generation Failed! ================\n");
         return 1;
     }
 
-    std::println("================ [cgentok] Tokens Generated! ================\n");
+    std::println("================ [cgentok] Tokenizer Generated! ================\n");
     return 0;
 }

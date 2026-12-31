@@ -4,7 +4,7 @@
 #include <string_view>
 #include <iostream>
 #include <ranges>
-#include <system_error>
+#include "util/SystemError.hpp"
 #include <utility>
 #include "ctre.hpp"
 
@@ -15,33 +15,36 @@
 
 namespace
 {
-// Definitely not the Homer simpson "fat tied up in the back" meme
-inline constexpr struct NumberedNonEmptyLines_fn : std::ranges::range_adaptor_closure<NumberedNonEmptyLines_fn>
-{
-    template<std::ranges::viewable_range R>
-    requires std::convertible_to<std::ranges::range_reference_t<R>, std::string_view>
-    constexpr auto operator()(R&& r) const
+    // Definitely not the Homer simpson "fat tied up in the back" meme
+    inline constexpr struct NumberedNonEmptyLines_fn : std::ranges::range_adaptor_closure<NumberedNonEmptyLines_fn>
     {
-        return std::forward<R>(r)
-        | std::views::enumerate
-        | std::views::transform([] (const auto&& Match) { auto&& [Num, Result] = Match; return std::make_pair(Num+1, std::string_view { Result }); })
-        | std::views::filter([] (auto&& Res) { auto&& [Num, Line] = Res; return !Line.empty(); });
+        template<std::ranges::viewable_range R>
+        requires std::convertible_to<std::ranges::range_reference_t<R>, std::string_view>
+        constexpr auto operator()(R&& r) const
+        {
+            return std::forward<R>(r)
+            | std::views::enumerate
+            | std::views::transform([] (const auto&& Match) { auto&& [Num, Result] = Match; return std::make_pair(Num+1, std::string_view { Result }); })
+            | std::views::filter([] (auto&& Res) { auto&& [Num, Line] = Res; return !Line.empty(); });
+        }
+    } NumberedNonEmptyLines;
+
+    namespace Regex
+    {
+        constexpr auto Identifier     = ctll::fixed_string { R"__(^[a-zA-Z_][a-zA-Z_0-9]*$)__" };
+        constexpr auto BinaryLiteral  = ctll::fixed_string { R"__(^0[bB][01]+$)__" };
+        constexpr auto OctalLiteral   = ctll::fixed_string { R"__(^0[oO][0-7]+$)__" };
+        constexpr auto DecimalLiteral = ctll::fixed_string { R"__((^0[dD])?[0-9]+$)__" };
+        constexpr auto HexLiteral     = ctll::fixed_string { R"__(^0[xX][0-9a-fA-F]+$)__" };
+        constexpr auto FloatLiteral   = ctll::fixed_string { R"__(^([0-9]*)?.[0-9]*$)__" };
     }
-} NumberedNonEmptyLines;
 
-constexpr auto IdentifierRegex     = ctll::fixed_string { R"__(^[a-zA-Z_][a-zA-Z_0-9]*$)__" };
-constexpr auto BinaryLiteralRegex  = ctll::fixed_string { R"__(^0[bB][01]+$)__" };
-constexpr auto OctalLiteralRegex   = ctll::fixed_string { R"__(^0[oO][0-7]+$)__" };
-constexpr auto DecimalLiteralRegex = ctll::fixed_string { R"__((^0[dD])?[0-9]+$)__" };
-constexpr auto HexLiteralRegex     = ctll::fixed_string { R"__(^0[xX][0-9a-fA-F]+$)__" };
-constexpr auto FloatLiteralRegex   = ctll::fixed_string { R"__(^([0-9]*)?.[0-9]*$)__" };
-
-bool IsIdentifier(std::string_view Lexeme)     { return ctre::match<IdentifierRegex>(Lexeme); }
-bool IsBinaryLiteral(std::string_view Lexeme)  { return ctre::match<BinaryLiteralRegex>(Lexeme); }
-bool IsOctalLiteral(std::string_view Lexeme)   { return ctre::match<OctalLiteralRegex>(Lexeme); }
-bool IsDecimalLiteral(std::string_view Lexeme) { return ctre::match<DecimalLiteralRegex>(Lexeme); }
-bool IsHexLiteral(std::string_view Lexeme)     { return ctre::match<HexLiteralRegex>(Lexeme); }
-bool IsFloatLiteral(std::string_view Lexeme)   { return ctre::match<FloatLiteralRegex>(Lexeme); }
+    bool IsIdentifier(std::string_view Lexeme)     { return ctre::match<Regex::Identifier>(Lexeme); }
+    bool IsBinaryLiteral(std::string_view Lexeme)  { return ctre::match<Regex::BinaryLiteral>(Lexeme); }
+    bool IsOctalLiteral(std::string_view Lexeme)   { return ctre::match<Regex::OctalLiteral>(Lexeme); }
+    bool IsDecimalLiteral(std::string_view Lexeme) { return ctre::match<Regex::DecimalLiteral>(Lexeme); }
+    bool IsHexLiteral(std::string_view Lexeme)     { return ctre::match<Regex::HexLiteral>(Lexeme); }
+    bool IsFloatLiteral(std::string_view Lexeme)   { return ctre::match<Regex::FloatLiteral>(Lexeme); }
 
 }
 
@@ -58,7 +61,7 @@ TokenizerResult TokenizeFile(std::filesystem::path Path)
         return TOKENIZER_ERROR(
             .Type = ETokenizerErrorType::FailedToOpenFile,
             .SourceLocation = { .Path = FullPath.string() },
-            .ErrorMessage = std::generic_category().message(errno)
+            .ErrorMessage = GetLastSystemError()
         );
     }
 

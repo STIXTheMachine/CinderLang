@@ -7,36 +7,69 @@ set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
+if((NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU") OR (CMAKE_CXX_COMPILER_VERSION VERSION_LESS "16.2"))
+        message(FATAL_ERROR "cinderc must be compiled with GCC 16.2 or later, no other compilers are supported.")
+endif()
+
+########################################################################################################################
+## Pre-build step: generate tokenizer
+########################################################################################################################
+set(CGENTOK_COMPLETE ${GENERATED_DIR}/cgentok.complete)
+
+set(GENERATED_TOKENIZER_FILES
+        ${GENERATED_DIR}/include/Token.generated.hpp
+)
+
+add_custom_command(
+        OUTPUT ${CGENTOK_COMPLETE}
+        BYPRODUCTS ${GENERATED_TOKENIZER_FILES}
+
+        DEPENDS ${CMAKE_BINARY_DIR}/tools/cgentok/cgentok
+                ${CMAKE_SOURCE_DIR}/spec/tokens.def
+
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_DIR}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_DIR}/include
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${GENERATED_DIR}/src
+
+        COMMAND ${CMAKE_BINARY_DIR}/tools/cgentok/cgentok
+                ${CMAKE_SOURCE_DIR}/spec/tokens.def
+                ${GENERATED_DIR}
+
+        COMMAND ${CMAKE_COMMAND} -E touch ${CGENTOK_COMPLETE}
+
+        VERBATIM
+)
+
+add_custom_target(GenerateTokenizer
+        DEPENDS ${CGENTOK_COMPLETE}
+)
+
+########################################################################################################################
+## Compile cinderc
+########################################################################################################################
 file(
         GLOB_RECURSE
-        SOURCE_FILES
+        PROJECT_SOURCE_FILES
         CONFIGURE_DEPENDS
         ${SRC_DIR}/*.cpp
 )
 
-set(GENERATED_TOKEN_HPP ${GENERATED_DIR}/Token.generated.hpp)
-add_custom_command(
-        OUTPUT ${GENERATED_TOKEN_HPP}
-        COMMAND ${CMAKE_BINARY_DIR}/tools/cgentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def ${GENERATED_TOKEN_HPP}
-        DEPENDS ${CMAKE_BINARY_DIR}/tools/cgentok/cgentok ${CMAKE_SOURCE_DIR}/spec/tokens.def
-        VERBATIM
+add_executable(
+        ${PROJECT_NAME}
+        ${PROJECT_SOURCE_FILES}
+        ${GENERATED_TOKENIZER_FILES}
+        ${GENERATED_PARSER_FILES} #currently nothing
 )
-
-add_executable(${PROJECT_NAME} ${SOURCE_FILES})
-target_sources(${PROJECT_NAME} PRIVATE ${GENERATED_TOKEN_HPP})
 target_include_directories(
         ${PROJECT_NAME}
         PRIVATE
         ${INCLUDE_DIR}
-        ${GENERATED_DIR}
+        ${GENERATED_DIR}/include
         ${CMAKE_SOURCE_DIR}/common/include
 )
+add_dependencies(${PROJECT_NAME} GenerateTokenizer)
+target_compile_options(${PROJECT_NAME} PRIVATE -freflection) # Required, we use reflection
 target_link_libraries(${PROJECT_NAME} PRIVATE ctre)
-
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-    target_compile_options(${PROJECT_NAME} PRIVATE -freflection)
-endif()
-
 if(WIN32)
-    target_link_libraries(cinderc PRIVATE stdc++exp)
+    target_link_libraries(${PROJECT_NAME} PRIVATE stdc++exp)
 endif()

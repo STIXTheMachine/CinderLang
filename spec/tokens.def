@@ -1,96 +1,106 @@
-Keyword fn       DefFunc
-Keyword proc     DefProc
-Keyword return   Return
-Keyword switch   Switch
-Keyword case     Case
-Keyword if       If
-Keyword else     Else
-Keyword loop     Loop
-Keyword continue Continue
-Keyword break    Break
-Keyword struct   DefStruct
-Keyword u8       Unsigned8
-Keyword u16      Unsigned16
-Keyword u32      Unsigned32
-Keyword u64      Unsigned64
-Keyword u128     Unsigned128
-Keyword i8       Signed8
-Keyword i16      Signed16
-Keyword i32      Signed32
-Keyword i64      Signed64
-Keyword i128     Signed128
-Keyword bool     Boolean
-Keyword b8       Bitfield8
-Keyword b16      Bitfield16
-Keyword b32      Bitfield32
-Keyword b64      Bitfield64
-Keyword b128     Bitfield128
-Keyword f16      FloatHalf
-Keyword f32      FloatSingle
-Keyword f64      FloatDouble
-Keyword usize    UnsignedSize
-Keyword isize    SignedSize
-Keyword true     True
-Keyword false    False
-Keyword null     Null
+FixedToken Keyword fn       DefFunc
+FixedToken Keyword proc     DefProc
+FixedToken Keyword return   Return
+FixedToken Keyword switch   Switch
+FixedToken Keyword case     Case
+FixedToken Keyword if       If
+FixedToken Keyword else     Else
+FixedToken Keyword loop     Loop
+FixedToken Keyword continue Continue
+FixedToken Keyword break    Break
+FixedToken Keyword struct   DefStruct
+FixedToken Keyword u8       Unsigned8
+FixedToken Keyword u16      Unsigned16
+FixedToken Keyword u32      Unsigned32
+FixedToken Keyword u64      Unsigned64
+FixedToken Keyword u128     Unsigned128
+FixedToken Keyword i8       Signed8
+FixedToken Keyword i16      Signed16
+FixedToken Keyword i32      Signed32
+FixedToken Keyword i64      Signed64
+FixedToken Keyword i128     Signed128
+FixedToken Keyword bool     Boolean
+FixedToken Keyword b8       Bitfield8
+FixedToken Keyword b16      Bitfield16
+FixedToken Keyword b32      Bitfield32
+FixedToken Keyword b64      Bitfield64
+FixedToken Keyword b128     Bitfield128
+FixedToken Keyword f16      FloatHalf
+FixedToken Keyword f32      FloatSingle
+FixedToken Keyword f64      FloatDouble
+FixedToken Keyword usize    UnsignedSize
+FixedToken Keyword isize    SignedSize
+FixedToken Keyword true     True
+FixedToken Keyword false    False
+FixedToken Keyword null     Null
 
-Punctuator (   LParen
-Punctuator )   RParen
-Punctuator [   LBracket
-Punctuator ]   RBracket
-Punctuator {   LBrace
-Punctuator }   RBrace
-Punctuator '   SingleQuote
-Punctuator "   DoubleQuote
-Punctuator :   Colon
-Punctuator ;   Semicolon
-Punctuator ,   Comma
+FixedToken Punctuator (   LParen
+FixedToken Punctuator )   RParen
+FixedToken Punctuator [   LBracket
+FixedToken Punctuator ]   RBracket
+FixedToken Punctuator {   LBrace
+FixedToken Punctuator }   RBrace
+FixedToken Punctuator '   SingleQuote
+FixedToken Punctuator "   DoubleQuote
+FixedToken Punctuator :   Colon
+FixedToken Punctuator ;   Semicolon
+FixedToken Punctuator ,   Comma
 
-Operator .   Period
-Operator !   Bang
-Operator @   At
-Operator #   Pound
-Operator $   Dollar
-Operator %   Percent
-Operator ^   Caret
-Operator &   Amp
-Operator *   Star
-Operator +   Plus
-Operator -   Minus
-Operator =   Equal
-Operator /   ForwardSlash
-Operator \   BackSlash
-Operator |   Pipe
-Operator ?   Question
-Operator ~   Tilde
-Operator <   Less
-Operator >   Greater
-Operator ||  DoublePipe
-Operator &&  DoubleAmp
-Operator ==  DoubleEqual
-Operator ++  DoublePlus
-Operator --  DoubleMinus
-Operator ??  DoubleQuestion
-Operator >>  DoubleGreater
-Operator <<  DoubleLess
-Operator ::  DoubleColon
-Operator !=  BangEqual
-Operator |=  PipeEqual
-Operator &=  AmpEqual
-Operator ^=  CaretEqual
-Operator +=  PlusEqual
-Operator -=  MinusEqual
-Operator *=  StarEqual
-Operator /=  SlashEqual
-Operator %=  PercentEqual
-Operator <=  LessEqual
-Operator >=  GreaterEqual
-Operator ->  RArrow
-Operator <-  LArrow
-Operator =>  FatArrow
-Operator ..  DoublePeriod
-Operator ... TriplePeriod
-Operator >>= DoubleGreaterEqual
-Operator <<= DoubleLessEqual
-Operator ..= DoublePeriodEqual
-Operator ??= DoubleQuestionEqual
+FixedToken Operator .   Period
+FixedToken Operator !   Bang
+FixedToken Operator @   At
+FixedToken Operator #   Pound
+FixedToken Operator $   Dollar
+FixedToken Operator %   Percent
+FixedToken Operator ^   Caret
+FixedToken Operator &   Amp
+FixedToken Operator *   Star
+FixedToken Operator +   Plus
+FixedToken Operator -   Minus
+FixedToken Operator =   Equal
+FixedToken Operator /   ForwardSlash
+FixedToken Operator \   BackSlash
+FixedToken Operator |   Pipe
+FixedToken Operator ?   Question
+FixedToken Operator ~   Tilde
+FixedToken Operator <   Less
+FixedToken Operator >   Greater
+FixedToken Operator ||  DoublePipe
+FixedToken Operator &&  DoubleAmp
+FixedToken Operator ==  DoubleEqual
+FixedToken Operator ++  DoublePlus
+FixedToken Operator --  DoubleMinus
+FixedToken Operator ??  DoubleQuestion
+FixedToken Operator >>  DoubleGreater
+FixedToken Operator <<  DoubleLess
+FixedToken Operator ::  DoubleColon
+FixedToken Operator !=  BangEqual
+FixedToken Operator |=  PipeEqual
+FixedToken Operator &=  AmpEqual
+FixedToken Operator ^=  CaretEqual
+FixedToken Operator +=  PlusEqual
+FixedToken Operator -=  MinusEqual
+FixedToken Operator *=  StarEqual
+FixedToken Operator /=  SlashEqual
+FixedToken Operator %=  PercentEqual
+FixedToken Operator <=  LessEqual
+FixedToken Operator >=  GreaterEqual
+FixedToken Operator ->  RArrow
+FixedToken Operator <-  LArrow
+FixedToken Operator =>  FatArrow
+FixedToken Operator ..  DoublePeriod
+FixedToken Operator ... TriplePeriod
+FixedToken Operator >>= DoubleGreaterEqual
+FixedToken Operator <<= DoubleLessEqual
+FixedToken Operator ..= DoublePeriodEqual
+FixedToken Operator ??= DoubleQuestionEqual
+
+RegexToken Identifier     ^[a-zA-Z_][a-zA-Z_0-9]*$
+RegexToken BinaryLiteral  ^0[bB][01]+$
+RegexToken OctalLiteral   ^0[oO][0-7]+$
+RegexToken DecimalLiteral ^(0[dD])?[0-9]+$
+RegexToken HexLiteral     ^0[xX][0-9a-fA-F]+$
+RegexToken FloatLiteral   ^([0-9]*)?.[0-9]*$
+
+SpecialToken EndOfFile
+SpecialToken None
