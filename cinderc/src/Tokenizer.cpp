@@ -1,43 +1,62 @@
 #include "Tokenizer.hpp"
+#include <filesystem>
 #include <algorithm>
+#include <string_view>
+#include <iostream>
+#include <ranges>
+#include <system_error>
 #include "ctre.hpp"
+
+#define TOKENIZER_ERROR(...) std::unexpected { TokenizerError { __VA_ARGS__ } }
 
 namespace
 {
-    bool IsValidIdentifier(std::string_view Lexeme)
-    {
-        return ctre::match<"^[a-zA-Z_][a-zA-Z0-9_]+$">(Lexeme);
-    }
+    using LineView = std::vector<std::string_view>;
 
-    bool IsValidEscapeSequence(std::string_view Lexeme)
+    LineView GetLines(std::string_view FileContents)
     {
-        static constexpr std::string_view EscapeSequences[] = {
-            R"(\")", R"(\')", R"(\0)", R"(\\)", R"(\a)", R"(\b)", R"(\e)", R"(\f)", R"(\n)", R"(\r)", R"(\t)", R"(\v)",
-        };
-
-        return std::ranges::any_of(EscapeSequences, [&](std::string_view Sequence) { return Sequence == Lexeme; });
-    }
-
-    bool IsValidStringLiteral(std::string_view Lexeme)
-    {
+        auto Cursor = FileContents.begin();
+        auto NewLine = std::ranges::find(FileContents, '\n', Cursor);
     }
 }
 
-TokenizeResult TokenizeFile(std::ifstream& File)
+TokenizerResult TokenizeFile(std::filesystem::path Path)
 {
-    const std::istreambuf_iterator ReadIn   { File };
-    const std::string              Contents { ReadIn, {} };
-    const std::string_view         View     { Contents };
+    const auto FullPath = weakly_canonical(Path).make_preferred();
+    std::ifstream File { FullPath };
 
-    auto Cursor = View.begin();
-
-    while (Cursor != View.end())
+    if (!File)
     {
-        while (std::isspace(*Cursor)) { ++Cursor; }
-        auto Foo = Cursor;
-
-
+        return TOKENIZER_ERROR(
+            .Type = ETokenizerErrorType::FailedToOpenFile,
+            .SourceLocation = { .Path = FullPath.string() },
+            .ErrorMessage = std::generic_category().message(errno)
+        );
     }
 
-    return std::unexpected { "Tokenizer is brokenizer :(" };
+    const std::istreambuf_iterator ReadIn   { File };
+    const std::string              Contents { ReadIn, {} };
+
+    for (const auto Line : GetLines(Contents))
+    {
+        std::cout << Line;
+    }
+
+    return TOKENIZER_ERROR(.ErrorMessage = "Tokenizer is brokenizer :(");
+}
+
+std::ostream& operator<<(std::ostream& os, const Token& Token)
+{
+    return os << std::format("Token: {{ Type: {}, Lexeme: `{}`, Line: {}, Col: {} }}", ToString(Token.Type), Token.Lexeme, Token.Location.Line, Token.Location.Column);
+}
+
+std::ostream& operator<<(std::ostream& os, const TokenizerError& Error)
+{
+    switch (Error.Type)
+    {
+    case ETokenizerErrorType::FailedToOpenFile:
+        return os << std::format("Failed to open file {}\nError message: {}", Error.SourceLocation.Path, Error.ErrorMessage);
+    default:
+        return os << std::format("Unspecified Error: {}", Error.ErrorMessage);
+    }
 }

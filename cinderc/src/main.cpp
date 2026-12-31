@@ -4,20 +4,19 @@
 #include <optional>
 #include "Tokenizer.hpp"
 
+std::filesystem::path TestDirectory = { "../../cinderc/test-programs" };
 
 int main()
 {
     std::cout << "cinderc\n";
 
-    std::ifstream InputFile { "../../cinderc/test-programs/integer_literals.txt" };
+    auto Result = TokenizeFile(TestDirectory / "token_test.txt");
 
-    if (!InputFile.is_open())
+    if (!Result)
     {
-        std::cout << "Could not open file\n";
+        std::cout << Result.error();
         return -1;
     }
-
-
 
     return 0;
 }

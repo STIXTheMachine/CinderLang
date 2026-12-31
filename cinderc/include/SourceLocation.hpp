@@ -1,9 +1,12 @@
 #pragma once
-#include <filesystem>
+#include <string>
 
 struct SourceLocation
 {
-    std::filesystem::path Path;
-    size_t Line;
-    size_t Column;
+    std::string Path {};
+    size_t      Line   = 0;
+    size_t      Column = 0;
+
+    friend std::ostream& operator<<(std::ostream& os, const SourceLocation& Location);
+    std::string ToString(bool bIncludePath = false) const;
 };

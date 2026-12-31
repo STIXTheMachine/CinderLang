@@ -4,6 +4,7 @@
 
 #pragma once
 #include <expected>
+#include <filesystem>
 #include <vector>
 #include <fstream>
 #include "SourceLocation.hpp"
@@ -16,12 +17,25 @@ struct Token
     std::string_view Lexeme;
     SourceLocation Location;
 
-    friend std::ostream& operator<<(std::ostream& os, const Token& Token)
-    {
-        return os << std::format("Token: {{ Type: {}, Lexeme: `{}`, Line: {}, Col: {} }}", ToString(Token.Type), Token.Lexeme, Token.Location.Line, Token.Location.Column);
-    }
+    friend std::ostream& operator<<(std::ostream& os, const Token& Token);
 };
 
-using TokenizeResult = std::expected<std::vector<Token>, std::string>;
+enum class ETokenizerErrorType
+{
+    Unspecified,
+    FailedToOpenFile,
+};
 
-TokenizeResult TokenizeFile(std::ifstream& File);
+struct TokenizerError
+{
+    ETokenizerErrorType Type           {};
+    SourceLocation      SourceLocation {};
+    std::string         OffendingLine  {};
+    std::string         ErrorMessage   {};
+
+    friend std::ostream& operator<<(std::ostream& os, const TokenizerError& Error);
+};
+
+using TokenizerResult = std::expected<std::vector<Token>, TokenizerError>;
+
+TokenizerResult TokenizeFile(std::filesystem::path Path);
